@@ -2,7 +2,9 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from FastAPITools.FrontendData import demo_data, business_metrics
+from FastAPITools.FrontendData import (
+    RACINE_PROJET, pipeline, demo_data, business_metrics, observations_dataframe,
+)
 from FastAPITools.PydanticSchemas.Schemas import (
     BatchEntree, ObservationsSortie, BatchSortie, ShapValue, ShapInfo, ShapSortie,
 )
@@ -12,32 +14,9 @@ app = FastAPI(
     version="1.0.0",
 )
 
-pipeline = joblib.load("06_models/FullXGBoostPipeline_V2.joblib")
 preprocessing = pipeline[:-1]
 model = pipeline[-1]
-explainer = joblib.load("06_models/FullXGBoostExplainer_V2.joblib")
-
-
-def observations_dataframe(batch: BatchEntree) -> pd.DataFrame:
-    """Convertit le lot validé en DataFrame conforme aux entrées du pipeline.
-
-    Conserve l'ordre des variables appris au fit. Les cinq colonnes de
-    catégories restent de type objet ; les autres passent en float64.
-    Les valeurs manquantes deviennent des NaN, même pour une seule ligne.
-    """
-    observations = pd.DataFrame(
-        [observation.model_dump() for observation in batch.data],
-        columns=pipeline.feature_names_in_,
-    )
-    categories = {"categorie_marchand", "pays_marchand", "pays_ip", "canal", "mode_saisie"}
-    for column in observations:
-        if column in categories:
-            observations[column] = observations[column].astype(object).where(
-                observations[column].notna(), np.nan
-            )
-        else:
-            observations[column] = observations[column].astype("float64")
-    return observations
+explainer = joblib.load(RACINE_PROJET / "06_models/FullXGBoostExplainer_V2.joblib")
 
 
 @app.get("/health")
@@ -53,6 +32,7 @@ def get_demo_data():
     Raises:
         HTTPException: Erreur 503 si l'export manque ou ne respecte pas le format attendu.
     """
+
     try:
         return demo_data()
     except FileNotFoundError:
@@ -68,6 +48,7 @@ def get_business_metrics():
     Raises:
         HTTPException: Erreur 503 si les exports manquent ou sont incomplets ou invalides.
     """
+
     try:
         return business_metrics()
     except FileNotFoundError:
@@ -84,6 +65,7 @@ def predict(batch: BatchEntree) -> BatchSortie:
     ``BatchSortie`` avec les probabilités en pourcentage et des identifiants
     positionnels commençant à 1, dans l'ordre du lot reçu.
     """
+
     observations = observations_dataframe(batch)
     probabilites = pipeline.predict_proba(observations)[:, 1] * 100
 
@@ -118,6 +100,7 @@ def shap_explanation(batch: BatchEntree) -> ShapSortie:
         contributions = np.asarray(shap_values.values[index], dtype=float) * 100
         valeurs = observations_processed.iloc[index]
         ordre = np.argsort(-np.abs(contributions), kind="stable")
+
         features = [
             ShapValue(
                 name=str(observations_processed.columns[position]),
@@ -126,11 +109,13 @@ def shap_explanation(batch: BatchEntree) -> ShapSortie:
             )
             for position in ordre[:10]
         ]
+
         features.append(ShapValue(
             name="Autres variables",
             value=None,
             shap_value=float(contributions[ordre[10:]].sum()),
         ))
+
         explanations.append(ShapInfo(
             id_observation=index + 1,
             base_value=float(shap_values.base_values[index]) * 100,
