@@ -101,11 +101,14 @@ Le waterfall Plotly utilise les dix principales contributions signées et leur r
 
 ## Vérification
 
+Les tests sont regroupés dans `12_tests`. Depuis la racine du dépôt :
+
 ```bash
-npm test
-npm run build
-npx playwright install --with-deps chromium
-npm run test:e2e
+uv run python -m pytest
+uv run python -m pytest 12_tests/test_04_react.py
+uv run python -m pytest -m "not node and not e2e"
 ```
 
-Les exemples JSON de `tests/fixtures` servent uniquement aux tests navigateur et ne sont jamais importés par l’application. La lecture et l’actualisation des exports se vérifient depuis la racine avec `uv run python -m unittest discover -s 10_app_react/tests -p 'test_*.py'`. Pour tester les prédictions réelles, il faut aussi disposer du pipeline et de l’explainer exportés.
+`test_04_react.py` utilise des fixtures pytest pour vérifier les exports, lance les cinq tests du relais avec Node, puis construit l'interface et lance les scénarios navigateur avec Playwright. Installer au préalable les dépendances avec `npm ci` dans `10_app_react`, puis Chromium avec `npx playwright install --with-deps chromium`. Les commandes `npm test` et `npm run test:e2e` restent utilisables depuis ce dossier.
+
+Les exemples JSON de `12_tests/react/fixtures` servent uniquement aux tests et ne sont jamais importés par l’application. Les exports temporaires sont isolés avec `tmp_path`. Le chargement de `FrontendData` nécessite le pipeline exporté ; le scénario navigateur avec FastAPI réel nécessite aussi l'explainer, une API démarrée et `FRAUD_LIVE_API=1`. Ce scénario est ignoré par défaut.

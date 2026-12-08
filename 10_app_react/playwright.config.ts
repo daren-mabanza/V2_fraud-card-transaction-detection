@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "../12_tests/react",
+  tsconfig: "../12_tests/react/tsconfig.json",
   testMatch: "*.spec.ts",
   fullyParallel: false,
   workers: 1,

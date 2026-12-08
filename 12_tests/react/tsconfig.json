@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@playwright/test": ["../../10_app_react/node_modules/@playwright/test"]
+    }
+  }
+}

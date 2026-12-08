@@ -12,7 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "start": "FRAUD_AUTH_MODE=none NODE_ENV=production node --env-file-if-exists=.env server.mjs",
     "start:gcp": "FRAUD_AUTH_MODE=gcp NODE_ENV=production node --env-file-if-exists=.env server.mjs",
-    "test": "node --test tests/server.test.mjs",
+    "test": "node --test ../12_tests/react/server.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

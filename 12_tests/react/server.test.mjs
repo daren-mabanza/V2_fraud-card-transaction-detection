@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { createApp } from "../server.mjs";
+import { createApp } from "../../10_app_react/server.mjs";
 
 /**
  * Démarre un serveur de test sur un port libre de localhost.
