@@ -45,8 +45,13 @@ def modelling():
     """
     
     # 0. Import des configurations
-    config = yaml.safe_load(open("11_configs/paths.yaml"))
-    echantillon = config["echantillon"]["type"]
+
+    try:
+        config = yaml.safe_load(open("11_configs/paths.yaml"))
+        echantillon = config["echantillon"]["type"]
+
+    except FileNotFoundError:
+        raise FileNotFoundError("step_3_modelling - 0. Import des configurations - paths.yaml n'existe pas")
     
     print("step_3_modelling - 0. Import des configurations - OK")
     
@@ -59,7 +64,7 @@ def modelling():
         print("step_3_modelling - 1. Import des données - OK")
         
     except FileNotFoundError:
-        raise FileNotFoundError("step_3_modelling - 1. Import des données - Le fichier est introuvable")
+        raise FileNotFoundError(f"step_3_modelling - 1. Import des données - {echantillon}PaiementsCarteForModel.parquet n'existe pas")
     
     
     
