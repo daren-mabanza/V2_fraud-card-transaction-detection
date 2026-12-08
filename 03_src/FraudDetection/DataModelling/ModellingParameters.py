@@ -120,6 +120,7 @@ def numeriques_sans_nan(X):
     ColumnTransformer conserve la sélection apprise pour les transformations
     suivantes ; validation et test ne servent pas à sélectionner les colonnes.
     """
+
     numeriques = X.select_dtypes(include=[np.number, "bool"])
     return numeriques.columns[~numeriques.isna().any()].tolist()
 

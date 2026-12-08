@@ -5,10 +5,8 @@ import pandas as pd
 
 import matplotlib.pyplot as plt
 
-from sklearn.model_selection import KFold
 from sklearn.ensemble import IsolationForest
-from sklearn.preprocessing import KBinsDiscretizer
-from sklearn.base import BaseEstimator, TransformerMixin, clone
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.utils.validation import check_is_fitted, validate_data
 from sklearn.metrics import recall_score, precision_score,log_loss,roc_auc_score
 

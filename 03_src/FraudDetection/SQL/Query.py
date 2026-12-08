@@ -22,6 +22,7 @@ def query():
     ), historiques AS (
         SELECT *,
             COUNT(*) OVER passe_client AS n_client_total,
+
             -- Achats passés du client par categorie_marchand.
             COUNT(*) FILTER (WHERE categorie_marchand = 'Alimentation') OVER passe_client AS n_client_categorie_marchand_alimentation,
             COUNT(*) FILTER (WHERE categorie_marchand = 'Boulangerie') OVER passe_client AS n_client_categorie_marchand_boulangerie,
@@ -35,6 +36,7 @@ def query():
             COUNT(*) FILTER (WHERE categorie_marchand = 'Transport') OVER passe_client AS n_client_categorie_marchand_transport,
             COUNT(*) FILTER (WHERE categorie_marchand = 'Électronique') OVER passe_client AS n_client_categorie_marchand_electronique,
             COUNT(*) FILTER (WHERE categorie_marchand = 'Équipement de la maison') OVER passe_client AS n_client_categorie_marchand_equipement_de_la_maison,
+
             -- Achats passés du client par pays_marchand.
             COUNT(*) FILTER (WHERE pays_marchand = 'BE') OVER passe_client AS n_client_pays_marchand_be,
             COUNT(*) FILTER (WHERE pays_marchand = 'CA') OVER passe_client AS n_client_pays_marchand_ca,
@@ -47,17 +49,21 @@ def query():
             COUNT(*) FILTER (WHERE pays_marchand = 'NL') OVER passe_client AS n_client_pays_marchand_nl,
             COUNT(*) FILTER (WHERE pays_marchand = 'PT') OVER passe_client AS n_client_pays_marchand_pt,
             COUNT(*) FILTER (WHERE pays_marchand = 'US') OVER passe_client AS n_client_pays_marchand_us,
+
             -- Achats passés du client par canal.
             COUNT(*) FILTER (WHERE canal = 'Application') OVER passe_client AS n_client_canal_application,
             COUNT(*) FILTER (WHERE canal = 'Magasin') OVER passe_client AS n_client_canal_magasin,
             COUNT(*) FILTER (WHERE canal = 'Site web') OVER passe_client AS n_client_canal_site_web,
             COUNT(*) FILTER (WHERE canal = 'À distance') OVER passe_client AS n_client_canal_a_distance,
+
             -- Achats passés du client par mode_saisie.
             COUNT(*) FILTER (WHERE mode_saisie = 'Carte enregistrée') OVER passe_client AS n_client_mode_saisie_carte_enregistree,
             COUNT(*) FILTER (WHERE mode_saisie = 'Portefeuille mobile') OVER passe_client AS n_client_mode_saisie_portefeuille_mobile,
             COUNT(*) FILTER (WHERE mode_saisie = 'Puce') OVER passe_client AS n_client_mode_saisie_puce,
             COUNT(*) FILTER (WHERE mode_saisie = 'Saisie en ligne') OVER passe_client AS n_client_mode_saisie_saisie_en_ligne,
             COUNT(*) FILTER (WHERE mode_saisie = 'Sans contact') OVER passe_client AS n_client_mode_saisie_sans_contact,
+
+            -- Achats passés du client par heure.
             COUNT(*) FILTER (WHERE hour(ts_paris) = 0) OVER passe_client AS n_client_heure_00,
             COUNT(*) FILTER (WHERE hour(ts_paris) = 1) OVER passe_client AS n_client_heure_01,
             COUNT(*) FILTER (WHERE hour(ts_paris) = 2) OVER passe_client AS n_client_heure_02,
@@ -82,6 +88,7 @@ def query():
             COUNT(*) FILTER (WHERE hour(ts_paris) = 21) OVER passe_client AS n_client_heure_21,
             COUNT(*) FILTER (WHERE hour(ts_paris) = 22) OVER passe_client AS n_client_heure_22,
             COUNT(*) FILTER (WHERE hour(ts_paris) = 23) OVER passe_client AS n_client_heure_23,
+
             MAX(ts_utc) OVER passe_carte AS dernier_carte,
             MIN(ts_utc) OVER passe_carte AS premier_carte,
             COUNT(*) OVER heure_carte AS n_carte_1h,
@@ -149,6 +156,7 @@ def query():
         "montant_eur",
         "fraude_confirmee",
         "date_confirmation_fraude_utc",
+
         -- Parts horaires dans les achats strictement passés du client (0 à 1, NULL sans passé).
         CAST(n_client_heure_00 AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_heure_00_passe,
         CAST(n_client_heure_01 AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_heure_01_passe,
@@ -174,6 +182,7 @@ def query():
         CAST(n_client_heure_21 AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_heure_21_passe,
         CAST(n_client_heure_22 AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_heure_22_passe,
         CAST(n_client_heure_23 AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_heure_23_passe,
+
         -- Part de l’historique client strictement antérieur par categorie_marchand.
         CAST(n_client_categorie_marchand_alimentation AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_categorie_marchand_alimentation_passe,
         CAST(n_client_categorie_marchand_boulangerie AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_categorie_marchand_boulangerie_passe,
@@ -187,6 +196,7 @@ def query():
         CAST(n_client_categorie_marchand_transport AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_categorie_marchand_transport_passe,
         CAST(n_client_categorie_marchand_electronique AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_categorie_marchand_electronique_passe,
         CAST(n_client_categorie_marchand_equipement_de_la_maison AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_categorie_marchand_equipement_de_la_maison_passe,
+
         -- Part de l’historique client strictement antérieur par pays_marchand.
         CAST(n_client_pays_marchand_be AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_pays_marchand_be_passe,
         CAST(n_client_pays_marchand_ca AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_pays_marchand_ca_passe,
@@ -199,17 +209,20 @@ def query():
         CAST(n_client_pays_marchand_nl AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_pays_marchand_nl_passe,
         CAST(n_client_pays_marchand_pt AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_pays_marchand_pt_passe,
         CAST(n_client_pays_marchand_us AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_pays_marchand_us_passe,
+
         -- Part de l’historique client strictement antérieur par canal.
         CAST(n_client_canal_application AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_canal_application_passe,
         CAST(n_client_canal_magasin AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_canal_magasin_passe,
         CAST(n_client_canal_site_web AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_canal_site_web_passe,
         CAST(n_client_canal_a_distance AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_canal_a_distance_passe,
+
         -- Part de l’historique client strictement antérieur par mode_saisie.
         CAST(n_client_mode_saisie_carte_enregistree AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_mode_saisie_carte_enregistree_passe,
         CAST(n_client_mode_saisie_portefeuille_mobile AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_mode_saisie_portefeuille_mobile_passe,
         CAST(n_client_mode_saisie_puce AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_mode_saisie_puce_passe,
         CAST(n_client_mode_saisie_saisie_en_ligne AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_mode_saisie_saisie_en_ligne_passe,
         CAST(n_client_mode_saisie_sans_contact AS DOUBLE) / NULLIF(n_client_total, 0) AS part_client_mode_saisie_sans_contact_passe,
+
         CAST(hour(ts_paris) AS UTINYINT) AS heure,
         CAST(isodow(ts_paris) - 1 AS UTINYINT) AS jour_semaine,
         CAST(date_diff('year', date_naissance, date_paris)
