@@ -57,6 +57,7 @@ def convert_columns_type(
         >>> str(df["canal"].dtype)
         'category'
     """
+
     if not isinstance(df, pd.DataFrame):
         raise TypeError("df doit être un DataFrame pandas")
 
@@ -66,7 +67,7 @@ def convert_columns_type(
         columns = list(columns)
 
     if not columns:
-        raise ValueError("Au moins une colonne doit être fournie")
+        raise ValueError("Une ou plusieurs colonnes doivent être sélectionnées")
 
     missing_columns = [column for column in columns if column not in df.columns]
 
