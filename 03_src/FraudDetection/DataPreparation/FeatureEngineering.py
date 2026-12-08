@@ -26,8 +26,12 @@ def feature_engineering():
     """
 
     # 0. Import des configurations
-    config = yaml.safe_load(open("11_configs/paths.yaml"))
-    echantillon = config["echantillon"]["type"]
+    try:
+        config = yaml.safe_load(open("11_configs/paths.yaml"))
+        echantillon = config["echantillon"]["type"]
+
+    except FileNotFoundError:
+        raise FileNotFoundError("step_2_feature_engineering - 0. Import des configurations - paths.yaml n'existe pas")
     
     print("step_2_feature_engineering - 0. Import des configurations - OK")
     
@@ -52,8 +56,9 @@ def feature_engineering():
     # 3. Controle minimal de la qualité des données
         # TODO : Mettre en place une méthode de validation des données plus robuste avec Great Expectations
         
+
     if (len(list(df_copy.columns)) == 104) & ("fraude_confirmee" in list(df_copy.columns)):
-        print("step_2_feature_engineering - 4. Controle minimal de la qualité des données - 104 colonnes | fraude_confirmee présent : OK")
+            print("step_2_feature_engineering - 4. Controle minimal de la qualité des données - 104 colonnes | fraude_confirmee présent : OK")
             
     else:
         raise ValueError("ERREUR : Les données ne correspondent pas à ce qui est attendu")

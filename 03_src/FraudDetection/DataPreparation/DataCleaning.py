@@ -42,8 +42,12 @@ def data_cleaning():
     
     # 0. Import des configurations
     
-    config = yaml.safe_load(open("11_configs/paths.yaml"))
-    echantillon = config["echantillon"]["type"]
+    try:
+        config = yaml.safe_load(open("11_configs/paths.yaml"))
+        echantillon = config["echantillon"]["type"]
+
+    except FileNotFoundError:
+        raise FileNotFoundError("step_1_data_cleaning - 0. Import des configurations - paths.yaml n'existe pas")
     
     print("step_1_data_cleaning - 0. Import des configurations - OK")
         
