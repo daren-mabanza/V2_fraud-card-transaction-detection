@@ -34,3 +34,8 @@
 03_src/FastAPITools/__pycache__/
 
 10_app_react/tests/__pycache__/
+
+
+12_tests/__pycache__/
+12_tests/consignes_tests.txt
+12_tests/tests_tests.ipynb

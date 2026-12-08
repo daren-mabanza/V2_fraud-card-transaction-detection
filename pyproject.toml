@@ -39,10 +39,19 @@ dependencies = [
     "xgboost>=3.4.1",
 ]
 
-[project.scripts]
-
-
-[project.urls]
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["03_src"]
+
+[tool.pytest.ini_options]
+testpaths = ["12_tests"]
+python_files = ["test_*.py"]
+markers = [
+    "react: tests des exports et de l'application React",
+    "node: tests du relais nécessitant Node.js et les dépendances npm",
+    "e2e: tests navigateur nécessitant Playwright et Chromium",
+]
