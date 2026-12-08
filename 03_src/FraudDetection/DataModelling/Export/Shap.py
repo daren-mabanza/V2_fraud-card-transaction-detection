@@ -28,16 +28,28 @@ def export_shap():
     """
 
     # 0. Import des configurations
-    config = yaml.safe_load(open("11_configs/paths.yaml"))
-    echantillon = config["echantillon"]["type"]
+    try:
+        config = yaml.safe_load(open("11_configs/paths.yaml"))
+        echantillon = config["echantillon"]["type"]
+
+    except FileNotFoundError:
+        raise FileNotFoundError(f"step_6_export_shap - 0. Import des configurations - paths.yaml n'existe pas")
 
     print("step_6_export_shap - 0. Import des configurations - OK")
 
     # 1 - Import des artefacts et chargement des données
-    pipeline = joblib.load(f"06_models/{echantillon}XGBoostPipeline_V2.joblib")
+    try:
+        pipeline = joblib.load(f"06_models/{echantillon}XGBoostPipeline_V2.joblib")
 
-    data = pd.read_parquet(f"01_data/03_processed_data/{echantillon}PaiementsCarteForModel.parquet")
-    df_copy = data.copy()
+    except FileNotFoundError:
+        raise FileNotFoundError(f"step_6_export_shap - 1. Import des artefacts et chargement des données - {echantillon}XGBoostPipeline_V2.joblib n'a pas été trouvé")
+
+    try:
+        data = pd.read_parquet(f"01_data/03_processed_data/{echantillon}PaiementsCarteForModel.parquet")
+        df_copy = data.copy()
+
+    except FileNotFoundError:
+        raise FileNotFoundError(f"step_6_export_shap - 1. Import des artefacts et chargement des données - {echantillon}PaiementsCarteForModel.parquet n'a pas été trouvé")
 
     print("step_6_export_shap - 1. Import des artefacts et chargement des données - OK")
 
@@ -74,9 +86,9 @@ def export_shap():
 
     # 4 - Création de l'explainer SHAP
     background = shap.sample(
-    X_train_processed,
-    10_000,
-    random_state=42,
+        X_train_processed,
+        10_000,
+        random_state=42,
     )
 
     masker = shap.maskers.Independent(
